@@ -1,19 +1,27 @@
-import torch
-import torch.nn as nn
-conv_layer1 = nn.Conv2d(in_channel=3,out_channels=16,kernels=3,padding=1,stride=1)
-conv_layer2 = nn.Conv2d(in_channel = 16,out_channels=32,kernels=3,padding=1,stride=1)
-pooling_layer1 = nn.MaxPool2d(kernel_size=2,stride=2)
-pooling_layer2 = nn.MaxPool2d(kernel_size=2,stride=2)
-dummy_image = torch.randn(1,3,32,32)
-conv_output1 = conv_layer1(dummy_image)
-pooling_output1 = pooling_layer1(conv_output1)
-conv_output2 = conv_layer1(pooling_output1)
-pooling_output2 = pooling_layer2(conv_output2)
-print("=== BLOCK 1 ===")
-print(f"After Conv1: {conv_output1.shape}") 
-print(f"After Pool1: {pooling_output1.shape}") 
-print("\n=== BLOCK 2 ===")
-print(f"After Conv2: {conv_output2.shape}") 
-print(f"After Pool2: {pooling_output2.shape}") 
-print("\n=== Output Tensor (Raw Values from first 2x2 grid of final output) ===")
-print(out_pool2[0, 0, :2, :2])
+import tensorflow as tf 
+def generate_model():
+    model = tf.keras.Sequential(
+        [
+        tf.keras.layers.Conv2D(32,kernel_size=3,activation='relu'),
+        tf.keras.layers.MaxPool2D(pool_size=2,strides=2),
+        tf.keras.layers.Conv2D(64,kernel_size=3,activation='relu'),
+        tf.keras.layers.MaxPool2D(pool_size=2,strides=2),
+        tf.keras.layers.Flatten(),
+        tf.keras.layers.Dense(1024,activation='relu'),
+        tf.keras.layers.Dense(10,activation='softmax')
+        ]
+    )
+    return model
+(x_train,y_train),(x_test,y_test) = tf.keras.datasets.mnist.load_data()
+x_train = x_train/255.0
+x_test = x_test/255.0
+x_train = x_train.reshape(-1,28,28,1)
+x_test = x_test.reshape(-1,28,28,1)
+my_cnn_model =  generate_model()
+my_cnn_model.summary()
+my_cnn_model.compile(optimizer='adam',loss='sparse_categorical_crossentropy',metrics=['accuracy'])
+final = my_cnn_model.fit(x=x_train,y=y_train,batch_size=32,epochs=5,validation_split = 0.1)
+my_cnn_model.save("mnist_model.keras")
+loaded_model = tf.keras.models.load_model('mnist_model.keras')
+loss, accuracy = loaded_model.evaluate(x_test, y_test, verbose=2)
+print(f"Loaded Model Accuracy: {accuracy * 100:.2f}%")
