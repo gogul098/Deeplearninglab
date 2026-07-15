@@ -16,13 +16,3 @@ mymodel.compile(optimizer='adam', loss='binary_crossentropy', metrics=['accuracy
 history = mymodel.fit(x_train, y_train, epochs=20, batch_size=64, validation_data=(x_test, y_test))
 print(history)
 mymodel.save('model.keras')
-import numpy as np
-from sklearn.metrics import classification_report
-
-# Get raw predictions (probabilities)
-y_pred_probs = model.predict(x_test)
-# Convert probabilities to binary class (0 or 1)
-y_pred = (y_pred_probs > 0.5).astype("int32")
-
-# Print detailed stats
-print(classification_report(y_test, y_pred))
